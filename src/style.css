@@ -18,6 +18,79 @@ body,
   display: none !important;
 }
 
+.cadre {
+  height: 100%;
+}
+
+/* Verrouiller est reserve a l'admin ; la bibliotheque d'origine n'est pas utilisee */
+.cadre:not(.admin) [data-testid="toggleElementLock"],
+.cadre:not(.admin) [data-testid="unlockAllElements"],
+.cadre [data-testid="addToLibrary"] {
+  display: none;
+}
+
+/* Fenetre de connexion admin */
+.connexion-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  font-family: system-ui, sans-serif;
+}
+.connexion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 18rem;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  color: #1b1b1f;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+.dark .connexion {
+  background: #232329;
+  color: #e3e3e8;
+}
+.connexion label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.connexion input {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #a5a5b0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.connexion p {
+  margin: 0;
+  color: #e03131;
+  font-size: 0.85rem;
+}
+.connexion div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.connexion button {
+  padding: 0.45rem 0.9rem;
+  border: none;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.connexion button[type="submit"] {
+  background: #e8811c;
+  color: #ffffff;
+}
+
 /* Bibliotheque maison : cartes et logos du depot du site */
 .icone-biblio {
   font-size: 1.1rem;

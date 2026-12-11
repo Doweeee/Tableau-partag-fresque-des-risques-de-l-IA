@@ -6,16 +6,35 @@ const BRANCHE = "main";
 const DOSSIERS = ["cartes", "cartes-verso", "social"];
 const DUREE_LISTE = 5 * 60 * 1000;
 
+export function estAdmin(request, env) {
+  const mdp = request.headers.get("x-admin");
+  return Boolean(env.ADMIN_MOT_DE_PASSE) && mdp === env.ADMIN_MOT_DE_PASSE;
+}
+
+// Socle protege : pour un non-admin, les elements verrouilles restent tels qu'ils
+// etaient (ni deplaces, ni modifies, ni supprimes, ni deverrouilles) et il ne
+// peut pas en verrouiller de nouveaux.
+function proteger(avant, apres) {
+  const socle = new Map(avant.filter((e) => e.locked).map((e) => [e.id, e]));
+  const elements = apres.map((e) => socle.get(e.id) ?? (e.locked ? { ...e, locked: false } : e));
+  const presents = new Set(apres.map((e) => e.id));
+  for (const [id, e] of socle) if (!presents.has(id)) elements.push(e);
+  return elements;
+}
+
 // Le tableau unique : la version de reference de la scene.
 export class Tableau extends DurableObject {
   async fetch(request) {
-    if (request.method === "PUT") {
-      const texte = await request.text();
-      JSON.parse(texte);
-      await this.ctx.storage.put("scene", texte);
-      return new Response("ok");
-    }
     const scene = (await this.ctx.storage.get("scene")) || '{"elements":[]}';
+    if (request.method === "PUT") {
+      let { elements } = JSON.parse(await request.text());
+      const avant = JSON.parse(scene).elements;
+      // Le tableau vide est initialise par le premier visiteur, socle compris
+      if (avant.length && !estAdmin(request, this.env)) elements = proteger(avant, elements);
+      const texte = JSON.stringify({ elements });
+      await this.ctx.storage.put("scene", texte);
+      return new Response(texte, { headers: { "content-type": "application/json" } });
+    }
     return new Response(scene, { headers: { "content-type": "application/json" } });
   }
 }
@@ -85,6 +104,9 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/scene") {
       return env.TABLEAU.get(env.TABLEAU.idFromName("tableau")).fetch(request);
+    }
+    if (url.pathname === "/api/admin") {
+      return new Response(null, { status: estAdmin(request, env) ? 204 : 403 });
     }
     if (url.pathname === "/api/cartes") {
       try {

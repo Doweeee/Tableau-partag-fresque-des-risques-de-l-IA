@@ -16,4 +16,10 @@ npm run dev
 
 Puis ouvrir http://localhost:5173. La scène locale est gardée dans `.wrangler/`.
 
+## Mode admin et socle protégé
+
+- Les éléments verrouillés forment le socle. Un non-admin ne peut ni les modifier, ni les déplacer, ni les supprimer, ni les déverrouiller, ni verrouiller ses propres éléments : l'appli annule aussitôt toute tentative, et le serveur refuse ces modifications de son côté.
+- L'admin entre par le menu, « Mode admin », avec le mot de passe `ADMIN_MOT_DE_PASSE`. Il peut alors verrouiller et déverrouiller (clic droit ou Ctrl+Shift+L).
+- En local : copier `.dev.vars.example` en `.dev.vars`. En ligne : `npx wrangler secret put ADMIN_MOT_DE_PASSE`.
+
 Variable facultative : `GITHUB_TOKEN` (dans `.dev.vars` en local), pour ne pas dépendre de la limite de l'API GitHub sans jeton.

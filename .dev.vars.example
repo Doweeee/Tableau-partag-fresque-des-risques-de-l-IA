@@ -1,0 +1,3 @@
+# Copier ce fichier en .dev.vars pour le developpement local.
+# En ligne, definir le vrai mot de passe avec : npx wrangler secret put ADMIN_MOT_DE_PASSE
+ADMIN_MOT_DE_PASSE=admin-local

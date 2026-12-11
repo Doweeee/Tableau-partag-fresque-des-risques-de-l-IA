@@ -155,7 +155,7 @@ export default function App() {
     const fileId = `carte:${carte.customData.carte}:${cote}`;
     await chargerFichier(fileId);
     api.current.updateScene({
-      elements: api.current.getSceneElements().map((e) => (e.id === carte.id ? newElementWith(e, { fileId }) : e)),
+      elements: api.current.getSceneElementsIncludingDeleted().map((e) => (e.id === carte.id ? newElementWith(e, { fileId }) : e)),
       captureUpdate: CaptureUpdateAction.NEVER,
     });
   }
@@ -167,7 +167,7 @@ export default function App() {
     const y = -scrollY + height / 2 / zoom.value - hauteur / 2;
     const [element] = convertToExcalidrawElements([{ type: "image", fileId, x, y, width: largeur, height: hauteur }]);
     api.current.updateScene({
-      elements: [...api.current.getSceneElements(), { ...element, status: "saved", customData }],
+      elements: [...api.current.getSceneElementsIncludingDeleted(), { ...element, status: "saved", customData }],
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     });
     chargerFichier(fileId);
@@ -213,8 +213,8 @@ export default function App() {
       <Sidebar name="bibliotheque" className="bibliotheque">
         <Sidebar.Header>Bibliothèque</Sidebar.Header>
         <div className="biblio-contenu">
-          <div className="biblio-entete">
-            <h3>Cartes</h3>
+          <details>
+            <summary>Cartes</summary>
             <div className="biblio-faces">
               {["recto", "verso"].map((f) => (
                 <button key={f} className={face === f ? "actif" : ""} onClick={() => setFace(f)}>
@@ -222,8 +222,7 @@ export default function App() {
                 </button>
               ))}
             </div>
-          </div>
-          <div className="biblio-grille">
+            <div className="biblio-grille">
             {liste.cartes.map((c) => (
               <img
                 key={c.id}
@@ -234,9 +233,11 @@ export default function App() {
                 onClick={() => poser(`carte:${c.id}:${face}`, 160, 114, { carte: c.id })}
               />
             ))}
-          </div>
-          <h3>Logos</h3>
-          <div className="biblio-grille">
+            </div>
+          </details>
+          <details>
+            <summary>Logos</summary>
+            <div className="biblio-grille">
             {liste.social.map((url) => (
               <img
                 key={url}
@@ -250,7 +251,8 @@ export default function App() {
                 }}
               />
             ))}
-          </div>
+            </div>
+          </details>
         </div>
       </Sidebar>
     </Excalidraw>

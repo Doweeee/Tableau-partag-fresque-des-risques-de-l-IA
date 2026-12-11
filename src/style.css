@@ -27,16 +27,21 @@ body,
   padding: 0 0.75rem 1rem;
   overflow-y: auto;
 }
-.bibliotheque h3 {
-  font-size: 0.85rem;
+.bibliotheque summary {
+  font-size: 0.9rem;
   font-weight: 600;
-  margin: 1rem 0 0.5rem;
-  color: var(--color-gray-60, #868e96);
+  padding: 0.6rem 0;
+  cursor: pointer;
+  user-select: none;
 }
-.bibliotheque .biblio-entete {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.bibliotheque details {
+  border-bottom: 1px solid var(--sidebar-border-color, #e9ecef);
+}
+.bibliotheque details[open] {
+  padding-bottom: 0.75rem;
+}
+.bibliotheque .biblio-faces {
+  margin-bottom: 0.5rem;
 }
 .bibliotheque .biblio-faces button {
   border: none;

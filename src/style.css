@@ -1,0 +1,17 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/* Allure proche du mode zen : barre d'outils sans ilot ni ombre, interface discrete */
+.excalidraw .App-toolbar {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.excalidraw .help-icon,
+.excalidraw .HintViewer,
+.excalidraw .default-sidebar-trigger .sidebar-trigger__label {
+  display: none;
+}

@@ -6,6 +6,7 @@ import "@excalidraw/excalidraw/index.css";
 import { miseEnPageInitiale } from "./miseEnPage.js";
 import { imageNuancier, codesAuClic } from "./nuancier.js";
 import identite from "./identite.json";
+import { SOCLE_PROTEGE } from "./reglages.js";
 
 const INTROUVABLE =
   "data:image/svg+xml;base64," +
@@ -60,6 +61,8 @@ export default function App() {
   const [theme, setTheme] = useState(localStorage.getItem("theme") || "dark");
   // Derniere version connue de chaque element du socle (verrouille)
   const socle = useRef(new Map());
+  // Socle protege desactive (voir reglages.js) : tout le monde a les droits de l'admin
+  const libre = admin || !SOCLE_PROTEGE;
 
   async function verifierAdmin(mdp) {
     const reponse = await fetch("/api/admin", { method: "POST", headers: { "x-admin": mdp } });
@@ -76,10 +79,12 @@ export default function App() {
     Promise.all([
       fetch("/api/scene").then((r) => r.json()),
       fetch("/api/cartes").then((r) => (r.ok ? r.json() : { cartes: [], social: [] })),
-    ]).then(async ([scene, l]) => {
+      // En local, le fichier tableau.excalidraw du depot fait foi
+      import.meta.env.DEV ? fetch("/__tableau").then((r) => (r.ok ? r.json() : null)) : null,
+    ]).then(async ([scene, l, fichier]) => {
       cartes.current = l.cartes;
       setListe(l);
-      let elements = scene.elements;
+      let elements = fichier?.elements.length ? fichier.elements : scene.elements;
       if (elements.length) dernier.current = pourServeur(elements);
       else elements = await miseEnPageInitiale(l.cartes, l.social);
       socle.current = new Map(elements.filter((e) => e.locked && !e.isDeleted).map((e) => [e.id, e]));
@@ -134,7 +139,7 @@ export default function App() {
   // ni verrouiller ses propres elements. Toute tentative est annulee aussitot.
   // Le serveur applique la meme regle de son cote.
   function protegerSocle(elements, appState) {
-    if (admin) {
+    if (libre) {
       socle.current = new Map(elements.filter((e) => e.locked && !e.isDeleted).map((e) => [e.id, e]));
       return false;
     }
@@ -194,6 +199,7 @@ export default function App() {
       dernier.current = texte;
       const headers = admin ? { "x-admin": motDePasse.current } : {};
       fetch("/api/scene", { method: "PUT", body: texte, headers });
+      if (import.meta.env.DEV) fetch("/__tableau", { method: "PUT", body: texte });
     }, 1000);
   }
 
@@ -269,7 +275,7 @@ export default function App() {
   if (!depart) return null;
 
   return (
-    <div className={`cadre ${theme}${admin ? " admin" : ""}`}>
+    <div className={`cadre ${theme}${libre ? " admin" : ""}`}>
     {connexion && <Connexion onValider={entrerAdmin} onFermer={() => setConnexion(false)} />}
     <Excalidraw
       excalidrawAPI={(a) => {
@@ -303,12 +309,13 @@ export default function App() {
         </MainMenu.Item>
         <MainMenu.DefaultItems.SaveAsImage />
         <MainMenu.DefaultItems.ToggleTheme />
-        <MainMenu.Separator />
-        {admin ? (
-          <MainMenu.Item onSelect={quitterAdmin}>Quitter le mode admin</MainMenu.Item>
-        ) : (
-          <MainMenu.Item onSelect={() => setConnexion(true)}>Mode admin</MainMenu.Item>
-        )}
+        {SOCLE_PROTEGE && <MainMenu.Separator />}
+        {SOCLE_PROTEGE &&
+          (admin ? (
+            <MainMenu.Item onSelect={quitterAdmin}>Quitter le mode admin</MainMenu.Item>
+          ) : (
+            <MainMenu.Item onSelect={() => setConnexion(true)}>Mode admin</MainMenu.Item>
+          ))}
       </MainMenu>
 
       <Sidebar name="bibliotheque" className="bibliotheque">

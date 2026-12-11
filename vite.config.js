@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { fileURLToPath } from "node:url";
+import { readFile, writeFile } from "node:fs/promises";
 
 // Polices du site ajoutees au selecteur de polices d'Excalidraw.
 // Excalidraw n'offre pas d'API pour cela : on complete sa liste dans son code au chargement.
@@ -36,8 +37,39 @@ const policesDuSite = {
   },
 };
 
+// En local, le tableau est aussi enregistre dans tableau.excalidraw a la racine du depot :
+// on peut le versionner avec git, et il est recharge a l'ouverture.
+// Format .excalidraw standard, sans les images (seulement leur identifiant).
+const FICHIER = fileURLToPath(new URL("./tableau.excalidraw", import.meta.url));
+
+const fichierTableau = {
+  name: "fichier-tableau",
+  apply: "serve",
+  configureServer(server) {
+    server.middlewares.use("/__tableau", async (req, res) => {
+      if (req.method === "PUT") {
+        let corps = "";
+        for await (const morceau of req) corps += morceau;
+        const { elements } = JSON.parse(corps);
+        const fichier = { type: "excalidraw", version: 2, source: "tableau-fresque-ia", elements, appState: {}, files: {} };
+        await writeFile(FICHIER, JSON.stringify(fichier, null, 2) + "\n");
+        res.statusCode = 204;
+        return res.end();
+      }
+      try {
+        const contenu = await readFile(FICHIER);
+        res.setHeader("content-type", "application/json");
+        res.end(contenu);
+      } catch {
+        res.statusCode = 404;
+        res.end();
+      }
+    });
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), cloudflare(), policesDuSite],
+  plugins: [fichierTableau, react(), cloudflare(), policesDuSite],
   // Toujours la version non minifiee d'Excalidraw, pour que la retouche des polices s'applique aussi au build
   resolve: {
     alias: [

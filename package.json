@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "tableau": "vite --open",
     "dev": "vite",
     "build": "vite build",
     "deploy": "vite build && wrangler deploy"

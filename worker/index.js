@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { SOCLE_PROTEGE } from "../src/reglages.js";
 
 // Depot du site : lu en lecture seule, jamais modifie.
 const DEPOT = "Pause-IA/Fresque-des-risques-de-IA";
@@ -30,7 +31,7 @@ export class Tableau extends DurableObject {
       let { elements } = JSON.parse(await request.text());
       const avant = JSON.parse(scene).elements;
       // Le tableau vide est initialise par le premier visiteur, socle compris
-      if (avant.length && !estAdmin(request, this.env)) elements = proteger(avant, elements);
+      if (SOCLE_PROTEGE && avant.length && !estAdmin(request, this.env)) elements = proteger(avant, elements);
       const texte = JSON.stringify({ elements });
       await this.ctx.storage.put("scene", texte);
       return new Response(texte, { headers: { "content-type": "application/json" } });

@@ -1,0 +1,21 @@
+{
+  "couleurs": [
+    {
+      "nom": "Site, thème clair",
+      "codes": ["#ffffff", "#faf8f4", "#ece9e2", "#1b1a17", "#35322c", "#6b665e", "#9a948a", "#e8811c", "#c4610a", "#cf710d", "#b0560a", "#8a4200", "#fbf1e4"]
+    },
+    {
+      "nom": "Site, thème sombre",
+      "codes": ["#17150f", "#201d16", "#f2efe8", "#f0a860"]
+    },
+    {
+      "nom": "Cartes de la Fresque",
+      "codes": ["#f7931d", "#a3591c", "#2f6fa8", "#173b5c", "#7b4b94", "#43264f", "#b8312a", "#6e1712", "#006A5B", "#85AD4F"]
+    }
+  ],
+  "polices": [
+    { "nom": "Saira Condensed", "id": 20, "fichier": "SairaCondensed" },
+    { "nom": "Montserrat", "id": 21, "fichier": "Montserrat" },
+    { "nom": "Roboto Slab", "id": 22, "fichier": "RobotoSlab" }
+  ]
+}
